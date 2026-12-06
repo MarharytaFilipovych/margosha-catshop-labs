@@ -1,8 +1,30 @@
 # Terraform keeps a local state file next to the configuration, and that file
 # holds every attribute of every resource in plaintext — including the database
 # password this lab generates. It is never committed.
+
+# Terraform working directories
 .terraform/
+
+# Terraform state files
 *.tfstate
 *.tfstate.*
+
+# A backup copy of the lock file
 .terraform.lock.hcl.bak
+
+# Terraform crash logs
 crash.log
+crash.*.log
+
+# Variable files that may contain secrets
+*.tfvars
+*.tfvars.json
+
+# Terraform saved plan files
+*.tfplan
+tfplan
+tfplan.*
+
+.env
+.idea/
+
