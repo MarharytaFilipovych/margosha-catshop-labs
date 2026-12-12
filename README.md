@@ -12,10 +12,8 @@ already in it — what is **missing** from a lab folder is the work, and that is
 | `lab-02/` | test, build, publish | **Wed 25 Nov** |
 | `lab-03/` | a pipeline that does not repeat itself | **Wed 2 Dec** |
 | `lab-04/` | infrastructure as code, on the course server | **Fri 12 Dec** |
-| `lab-05/` | three environments, one artifact | **Wed 16 Dec** |
-| `lab-06/` | make it say how it is doing | **Sun 20 Dec** |
-| `lab-07/` | into the cluster | **Sun 20 Dec** |
-| the final | — announced separately | Sun 20 Dec |
+| `lab-05/` | three environments, one artifact | **Wed 18 Dec** |
+| `lab-06/` | make it say how it is doing | **Sun 18 Dec** |
 
 All deadlines 23:59 Kyiv. Titles and dates can both move while the course is running; this
 table is the one that is right, and each lab's own `ASSIGNMENT.md` repeats it.
