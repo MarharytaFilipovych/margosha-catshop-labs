@@ -32,8 +32,16 @@ on:
         type: choice
         options: [apply, plan]
         default: apply
-      reset:
-        description: "clear my space first (only if you deployed lab 4 before 9 Dec)"
+      # reset:
+      #   description: "clear my space first (only if you deployed lab 4 before 9 Dec)"
+      #   type: boolean
+      #   default: false
+      destroy:
+        description: "Tear the stack down at the end of the run"
+        type: boolean
+        default: false
+      drift:
+        description: "Stop one web copy behind Terraform's back, then let plan notice it"
         type: boolean
         default: false
 
@@ -61,8 +69,8 @@ jobs:
       # token does not belong in a file: `with:` values are not masked and are
       # readable from the run's parameters. It is minted inside the job that
       # uses it, from GitHub, with this audience —
-      state_audience: catshop-tfstate
-      tf_http_username: oidc
+      # state_audience: catshop-tfstate
+      # tf_http_username: oidc
       #
       # `catshop-tfstate`, and not `catshop-vps`. The same GitHub mints both;
       # the `aud` claim is the only thing that tells them apart, and it is the
@@ -72,7 +80,9 @@ jobs:
       # Empty on a push or a pull request, where `auto` is right. Set only when
       # you start the run yourself and want to say which.
       mode: ${{ inputs.mode || 'auto' }}
-      reset: ${{ inputs.reset || false }}
+      destroy: ${{ inputs.destroy == true }}
+      drift_check: ${{ inputs.drift == true }}
+      # reset: ${{ inputs.reset || false }}
 
   config:
     name: "section · config"
