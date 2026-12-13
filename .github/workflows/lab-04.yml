@@ -44,6 +44,10 @@ on:
         description: "Stop one web copy behind Terraform's back, then let plan notice it"
         type: boolean
         default: false
+      state_keys:
+        description: "Pull my state and print only its key names"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -94,3 +98,28 @@ jobs:
         with:
           section: config
           path: lab-04
+
+  state-keys:
+    name: "bonus -> state is a secret"
+    if: ${{ inputs.state_keys == true }}
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: lab-04/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: mint the state token
+        run: |
+          tok=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=catshop-tfstate" | jq -r .value)
+          echo "::add-mask::$tok"
+          echo "TF_HTTP_USERNAME=oidc" >> "$GITHUB_ENV"
+          echo "TF_HTTP_PASSWORD=$tok" >> "$GITHUB_ENV"
+      - run: terraform init -no-color
+      - name: key names only, never values
+        run: |
+          terraform state pull > state.json
+          jq -r '.resources[] | "\(.type).\(.name)"' state.json
+          jq '[.resources[].instances[].attributes | keys] | flatten | unique' state.json
+          rm state.json
