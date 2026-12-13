@@ -31,7 +31,7 @@ variable "db_password" {
 variable "replicas" {
   type        = number
   description = "How many copies of the application sit behind the proxy."
-  default     = 2
+  default     = 3
 
   validation {
     condition     = var.replicas >= 2
