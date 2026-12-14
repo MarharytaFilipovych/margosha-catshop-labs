@@ -1,4 +1,4 @@
-﻿name: publish-lab-02
+name: publish-lab-02
 
 on:
   push:
