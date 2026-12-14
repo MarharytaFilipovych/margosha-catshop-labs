@@ -1,0 +1,34 @@
+server {
+    listen ${internal_port};
+
+    resolver 127.0.0.11 valid=10s ipv6=off;
+
+    location = /health {
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+%{ for env in envs ~}
+    location /${env}/ {
+        set $backend http://${name}-${env}-proxy:${internal_port};
+
+        rewrite ^/${env}/(.*)$ /$1 break;
+        proxy_pass $backend;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Request-ID $request_id;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Prefix /${env};
+
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 10s;
+    }
+
+%{ endfor ~}
+    location / {
+        default_type text/plain;
+        return 404 "no such environment\n";
+    }
+}
