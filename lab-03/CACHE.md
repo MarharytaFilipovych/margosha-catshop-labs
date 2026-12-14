@@ -22,5 +22,10 @@ The dependencies are too small, so it took almost the same time.
 
 The layer cache did the work.
 
+**Cache mount** (`RUN --mount=type=cache,target=/root/.cache/pip` in the Dockerfile): it did nothing in Actions.
+A BuildKit cache mount stays only on the machine that builds the image, and `type=gha` does not save it.
+Every Actions run starts on a new runner, so `/root/.cache/pip` is empty there.
+The mount only speeds up builds on my laptop.
+
 The same comparison on push runs (with QA and `publish-digest`) was 144s against 126s, which is only 12% faster.
 That's because most of the time in those runs (Postgres start-up, stack teardown, job start-up) does not depend on any cache.
