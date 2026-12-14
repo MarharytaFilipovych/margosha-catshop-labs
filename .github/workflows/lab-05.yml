@@ -63,7 +63,6 @@ jobs:
           labels: |
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-          provenance: false
           cache-from: type=gha,scope=lab-05/app
           cache-to: type=gha,mode=max,scope=lab-05/app
 
@@ -222,9 +221,18 @@ jobs:
           [ "$copies" -ge 2 ] || { echo "::error::only $copies copy answered /whoami"; exit 1; }
           echo "$url <-> config $(jq -r .config ready.json) <-> $DIGEST <-> $copies copies" >> "$GITHUB_STEP_SUMMARY"
 
-  prod:
-    needs: [resolve, integration]
+  review:
+    needs: integration
     if: ${{ !cancelled() && needs.integration.result == 'success' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-24.04
+    environment: review
+    steps:
+      - name: Record the approval
+        run: echo "Approved in the review environment. Nothing was deployed by this job." >> "$GITHUB_STEP_SUMMARY"
+
+  prod:
+    needs: [resolve, integration, review]
+    if: ${{ !cancelled() && needs.review.result == 'success' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment:
