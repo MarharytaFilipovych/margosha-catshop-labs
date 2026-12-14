@@ -20,5 +20,14 @@ module "app" {
   cat_greeting = var.cat_greeting
 }
 
-output "container" { value = module.app.container }
-output "apps" { value = module.app.apps }
+output "container" {
+  value = module.app.container
+}
+
+output "apps" {
+  value = module.app.apps
+}
+
+output "config_hash" {
+  value = module.app.config_hash
+}

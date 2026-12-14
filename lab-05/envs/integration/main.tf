@@ -27,3 +27,7 @@ output "container" {
 output "apps" {
   value = module.app.apps
 }
+
+output "config_hash" {
+  value = module.app.config_hash
+}
