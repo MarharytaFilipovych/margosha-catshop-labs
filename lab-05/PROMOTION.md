@@ -6,13 +6,12 @@ I built the image once. Then I deployed that same image to `integration`, and af
 
 | | |
 |---|---|
-| **digest** | `sha256:4304983e14b62baffc64f35e07d33d3e95b7ac0b9b611de5c56e62c21111075e` |
-| **image** | `ghcr.io/marharytafilipovych/margosha-catshop-labs@sha256:4304983e14b62baffc64f35e07d33d3e95b7ac0b9b611de5c56e62c21111075e` |
+| **digest** | `sha256:b2c87b1fec2dbe4e5af0d4903d78550a80f81ce0705693bf2406f63787f9f957` |
+| **image** | `ghcr.io/marharytafilipovych/margosha-catshop-labs@sha256:b2c87b1fec2dbe4e5af0d4903d78550a80f81ce0705693bf2406f63787f9f957` |
 | **where the digest is resolved** | [`lab-05.yml`](../.github/workflows/lab-05.yml), job `resolve`, step "Resolve the tag to a digest", the `docker buildx imagetools inspect` line |
-| **the run** | https://github.com/MarharytaFilipovych/margosha-catshop-labs/actions/runs/49542423837 (commit `a82c700`, branch `lab-05`) |
+| **the run** | https://github.com/MarharytaFilipovych/margosha-catshop-labs/actions/runs/49553620342 (commit `c60f8d5`, branch `lab-05`) |
 
-This record is from exactly the run above (in the table).
-Later runs on `lab-05` (the QA bonus) deployed a newer digest.
+This record is from exactly the run above (in the table). The QA suite passed against integration in this run before prod started.
 
 ## Where it went
 
@@ -24,8 +23,8 @@ Later runs on `lab-05` (the QA bonus) deployed a newer digest.
 ## Checks I did
 
 ```
-curl -s https://grizik.tech/MarharytaFilipovych/integration/version
-curl -s https://grizik.tech/MarharytaFilipovych/prod/version
+curl.exe -s https://grizik.tech/MarharytaFilipovych/integration/version
+curl.exe -s https://grizik.tech/MarharytaFilipovych/prod/version
 ```
 
 Both showed the same `digest`, so both run the same image.
