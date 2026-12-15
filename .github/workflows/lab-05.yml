@@ -2,10 +2,13 @@ name: lab 5
 
 on:
   push:
-    branches: [main]
-    paths: ["lab-05/**", ".github/workflows/lab-05.yml"]
+    # That is only temporarily
+    # lab-05 is here only to get the first deployments before the merge.
+    # I'll set it back to [main] only before the submission
+    branches: [main, lab-05]
+    paths: ["lab-05/**", "!lab-05/*.md", ".github/workflows/lab-05.yml"]
   pull_request:
-    paths: ["lab-05/**", ".github/workflows/lab-05.yml"]
+    paths: ["lab-05/**", "!lab-05/*.md", ".github/workflows/lab-05.yml"]
   workflow_dispatch:
     inputs:
       digest:
@@ -98,7 +101,7 @@ jobs:
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::could not resolve $ref"; exit 1; }
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
           echo "image=$repo@$digest" >> "$GITHUB_OUTPUT"
-          echo "### \`$repo@$digest\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "image: \`$repo@$digest\`" >> "$GITHUB_STEP_SUMMARY"
 
   edge:
     needs: resolve
