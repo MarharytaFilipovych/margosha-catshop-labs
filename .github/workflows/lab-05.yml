@@ -6,9 +6,9 @@ on:
     # lab-05 is here only to get the first deployments before the merge.
     # I'll set it back to [main] only before the submission
     branches: [main, lab-05]
-    paths: ["lab-05/**", "!lab-05/*.md", ".github/workflows/lab-05.yml"]
+    paths: ["lab-05/**", "!lab-05/*.md", ".github/workflows/lab-05.yml", ".github/workflows/_qa-deployed.yml"]
   pull_request:
-    paths: ["lab-05/**", "!lab-05/*.md", ".github/workflows/lab-05.yml"]
+    paths: ["lab-05/**", "!lab-05/*.md", ".github/workflows/lab-05.yml", ".github/workflows/_qa-deployed.yml"]
   workflow_dispatch:
     inputs:
       digest:
@@ -224,9 +224,18 @@ jobs:
           [ "$copies" -ge 2 ] || { echo "::error::only $copies copy answered /whoami"; exit 1; }
           echo "$url <-> config $(jq -r .config ready.json) <-> $DIGEST <-> $copies copies" >> "$GITHUB_STEP_SUMMARY"
 
-  review:
+  qa:
     needs: integration
     if: ${{ !cancelled() && needs.integration.result == 'success' && github.event_name != 'pull_request' }}
+    uses: ./.github/workflows/_qa-deployed.yml
+    with:
+      suite-directory: lab-05/qa
+      base-url: https://grizik.tech/${{ github.repository_owner }}/integration
+      env-name: integration
+
+  review:
+    needs: [integration, qa]
+    if: ${{ !cancelled() && needs.qa.result == 'success' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-24.04
     environment: review
     steps:

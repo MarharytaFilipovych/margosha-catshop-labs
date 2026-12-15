@@ -1,0 +1,49 @@
+name: QA suite against a deployment
+
+on:
+  workflow_call:
+    inputs:
+      suite-directory:
+        description: the folder with the tests and requirements-qa.txt
+        required: true
+        type: string
+      base-url:
+        description: the deployed environment to test
+        required: true
+        type: string
+      env-name:
+        description: the env name /ready must report
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    env:
+      QA_BASE_URL: ${{ inputs.base-url }}
+      QA_ENV: ${{ inputs.env-name }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the test dependencies
+        run: pip install -r "${{ inputs.suite-directory }}/requirements-qa.txt"
+
+      - name: Run the test suite
+        run: python -m pytest "${{ inputs.suite-directory }}" -q --junitxml=qa-report.xml
+
+      - name: Upload the QA report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-report-${{ inputs.env-name || 'deployment' }}
+          path: qa-report.xml
