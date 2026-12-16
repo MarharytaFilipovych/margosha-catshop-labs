@@ -89,8 +89,10 @@ resource "docker_container" "app" {
 
   healthcheck {
     test     = ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:${var.app_port}/health')"]
-    interval = "10s"
-    retries  = 3
+    interval     = "10s"
+    retries      = 3
+    timeout      = "3s"
+    start_period = "5s"
   }
 
   depends_on = [docker_container.db]
