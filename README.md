@@ -1,5 +1,53 @@
 # catshop-labs — your repository for the whole course
 
+## My setup, as it runs today
+
+The cat shop runs in two environments on the course server: `integration` and `prod`, each with two app copies.
+
+* `https://grizik.tech/MarharytaFilipovych/integration/`
+* `https://grizik.tech/MarharytaFilipovych/prod/`
+
+**Where things are**
+
+| Path | What it is |
+|---|---|
+| `lab-05/app/` | the Flask app and its Dockerfile. It exposes `/health`, `/ready`, `/version`, `/whoami`, `/cats`, `/visits` and `/metrics` |
+| `lab-05/modules/stack/` | one environment: Postgres, two app copies and an nginx proxy in front of them |
+| `lab-05/envs/integration/`, `lab-05/envs/prod/` | the two environments. Each one calls the module with its own values |
+| `lab-05/edge/` | the front door: one nginx that sends `/integration/…` and `/prod/…` to the right proxy, and `/<env>/metrics/<n>` to the scraper |
+| `lab-05/qa/` | the QA suite that runs against integration |
+| `lab-06/QUERIES.md` | three PromQL queries against my metrics, with their results |
+| `.github/workflows/lab-05.yml` | the deploy pipeline |
+
+**How a change gets to prod**
+
+A push to `main` runs `lab 5`:
+
+1. `build` builds the image once and pushes it to GHCR.
+2. `resolve` turns the tag into a digest. Every later job deploys that digest, never a tag.
+3. `edge` and then `integration` run `terraform apply`. `integration` checks `/ready`, `/version` and `/whoami`.
+4. `qa` runs the QA suite against integration.
+5. `review` and `prod` each wait for my approval in GitHub Environments. Then `prod` applies the same digest.
+6. `compare` fails if both environments have the same config hash.
+
+A pull request only runs `terraform plan`. To redeploy an existing image without building, run `lab 5` by hand and give it a digest.
+
+**Secrets and state**
+
+* There are no secrets in the repository. `DB_PASSWORD` and `APP_SECRET` are GitHub Environment secrets, different for `integration` and `prod`. `CAT_GREETING` is an Environment variable.
+* The course certificate and the state credential are minted in every run. GHCR uses the run's `GITHUB_TOKEN`.
+* Terraform state is remote and locked: an `http` backend on the course's `catshop-state`, one state each for `edge`, `integration` and `prod`. It is never committed.
+* For a local run, copy `lab-05/.env.example` to `lab-05/.env` and update its values. That file is git-ignored.
+
+**Monitoring**
+
+The course VictoriaMetrics scrapes each app copy every 30 seconds through `/<env>/metrics/<n>`.
+Queries go to `https://grizik.tech/obs/vmui/` with `{student="MarharytaFilipovych"}`. From the internet, `/metrics` answers `403`.
+
+---
+
+## The course
+
 One repository. One folder per lab. Every lab lands here, so by December this repo *is* your
 portfolio: a commit history that shows an application going from a laptop to production.
 
