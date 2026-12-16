@@ -2,7 +2,8 @@ name: lab 5
 
 on:
   push:
-    branches: [main]
+    # Temporary added branch lab-06 for the deployment to happen (will be removed as soon as lab-06 is done)
+    branches: [main, lab-06]
     paths: ["lab-05/**", "!lab-05/*.md", ".github/workflows/lab-05.yml", ".github/workflows/_qa-deployed.yml"]
   pull_request:
     paths: ["lab-05/**", "!lab-05/*.md", ".github/workflows/lab-05.yml", ".github/workflows/_qa-deployed.yml"]
