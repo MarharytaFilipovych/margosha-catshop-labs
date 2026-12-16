@@ -4,8 +4,21 @@ server {
     resolver 127.0.0.11 valid=10s ipv6=off;
 
     location = /health {
+        access_log off;
         default_type text/plain;
         return 200 "ok\n";
+    }
+
+    location ~ ^/(?<metrics_env>${join("|", envs)})/metrics/(?<metrics_copy>[0-9]+)$ {
+        if ($http_x_forwarded_for != "") { return 403; }
+        set $metrics_backend http://${name}-$metrics_env-proxy:${internal_port};
+        proxy_pass $metrics_backend/metrics/$metrics_copy;
+    }
+
+    location ~ ^/(?<metrics_env>${join("|", envs)})/metrics$ {
+        if ($http_x_forwarded_for != "") { return 403; }
+        set $metrics_backend http://${name}-$metrics_env-proxy:${internal_port};
+        proxy_pass $metrics_backend/metrics;
     }
 
 %{ for env in envs ~}

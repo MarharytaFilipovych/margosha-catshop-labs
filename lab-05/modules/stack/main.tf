@@ -112,7 +112,7 @@ resource "docker_container" "proxy" {
 
   upload {
     file = "/etc/nginx/conf.d/default.conf"
-    content = templatefile("${path.module}/proxy.conf.tftpl", {
+    content = templatefile("${path.module}/nginx.conf.tftpl", {
       backends   = docker_container.app[*].name
       app_port   = var.app_port
       proxy_port = var.proxy_port
