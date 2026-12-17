@@ -39,10 +39,9 @@ variable "replicas" {
   }
 }
 
-variable "github_login" {
+variable "public_url" {
   type        = string
-  description = "The GitHub login is used for the public URL construction."
-  default     = "MarharytaFilipovych"
+  description = "The public URL of the stack. The pipeline sets it as TF_VAR_public_url."
 }
 
 variable "web_port" {

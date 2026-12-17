@@ -1,6 +1,6 @@
 output "url" {
   description = "Public URL of the stack."
-  value       = "https://grizik.tech/${var.github_login}/"
+  value       = trimsuffix(var.public_url, "/")
 }
 
 output "db_password" {

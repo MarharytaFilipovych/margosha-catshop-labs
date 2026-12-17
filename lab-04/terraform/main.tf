@@ -63,13 +63,6 @@ resource "docker_container" "db" {
     "POSTGRES_USER=catshop",
     "POSTGRES_PASSWORD=${local.db_password}"
   ]
-
-  healthcheck {
-    test     = ["CMD-SHELL", "pg_isready -U catshop -d catshop"]
-    interval = "3s"
-    timeout  = "3s"
-    retries  = 20
-  }
 }
 
 resource "docker_container" "web" {
