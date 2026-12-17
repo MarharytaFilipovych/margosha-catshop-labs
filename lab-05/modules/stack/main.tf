@@ -64,6 +64,9 @@ resource "docker_container" "db" {
     timeout  = "3s"
     retries  = 20
   }
+
+  wait         = true
+  wait_timeout = 60
 }
 
 resource "docker_container" "app" {
