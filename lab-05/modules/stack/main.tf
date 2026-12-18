@@ -92,8 +92,10 @@ resource "docker_container" "app" {
 
   healthcheck {
     test     = ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:${var.app_port}/health')"]
-    interval = "10s"
-    retries  = 3
+    interval     = "10s"
+    retries      = 3
+    timeout      = "3s"
+    start_period = "5s"
   }
 
   depends_on = [docker_container.db]
@@ -115,7 +117,7 @@ resource "docker_container" "proxy" {
 
   upload {
     file = "/etc/nginx/conf.d/default.conf"
-    content = templatefile("${path.module}/proxy.conf.tftpl", {
+    content = templatefile("${path.module}/nginx.conf.tftpl", {
       backends   = docker_container.app[*].name
       app_port   = var.app_port
       proxy_port = var.proxy_port

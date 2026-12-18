@@ -1,11 +1,29 @@
+map $http_x_request_id $req_id {
+    default $http_x_request_id;
+    ""      $request_id;
+}
+
 server {
     listen ${internal_port};
 
     resolver 127.0.0.11 valid=10s ipv6=off;
 
     location = /health {
+        access_log off;
         default_type text/plain;
         return 200 "ok\n";
+    }
+
+    location ~ ^/(?<metrics_env>${join("|", envs)})/metrics/(?<metrics_copy>[0-9]+)$ {
+        if ($http_x_forwarded_for != "") { return 403; }
+        set $metrics_backend http://${name}-$metrics_env-proxy:${internal_port};
+        proxy_pass $metrics_backend/metrics/$metrics_copy;
+    }
+
+    location ~ ^/(?<metrics_env>${join("|", envs)})/metrics$ {
+        if ($http_x_forwarded_for != "") { return 403; }
+        set $metrics_backend http://${name}-$metrics_env-proxy:${internal_port};
+        proxy_pass $metrics_backend/metrics;
     }
 
 %{ for env in envs ~}
@@ -16,7 +34,7 @@ server {
         proxy_pass $backend;
 
         proxy_set_header Host $host;
-        proxy_set_header X-Request-ID $request_id;
+        proxy_set_header X-Request-ID $req_id;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;

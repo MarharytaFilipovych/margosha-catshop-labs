@@ -8,6 +8,12 @@ server {
     listen ${proxy_port};
     add_header X-Served-By $upstream_addr always;
 
+%{ for i, b in backends ~}
+    location = /metrics/${i} {
+        proxy_pass http://${b}:${app_port}/metrics;
+    }
+%{ endfor ~}
+
     location / {
         proxy_pass http://app;
 
