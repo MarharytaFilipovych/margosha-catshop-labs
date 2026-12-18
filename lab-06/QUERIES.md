@@ -2,6 +2,12 @@
 
 All three ran in `https://grizik.tech/obs/vmui/` on 16 December 2026, after the deployment of commit `a2d9238`.
 Times are Kyiv time. Every query sums over `copy`, because each environment runs two copies and each copy counts only its own requests.
+The load was one PowerShell loop, one request at a time: 200 rounds of `GET /cats` and `GET /visits` on each environment, then 5 `GET /error` on integration.
+
+```powershell
+foreach ($i in 1..200) { foreach ($e in "integration","prod") { curl.exe -s -o NUL "https://grizik.tech/MarharytaFilipovych/$e/cats"; curl.exe -s -o NUL "https://grizik.tech/MarharytaFilipovych/$e/visits" } }
+foreach ($i in 1..5) { curl.exe -s -o NUL "https://grizik.tech/MarharytaFilipovych/integration/error" }
+```
 
 ## 1. Error rate by environment
 
