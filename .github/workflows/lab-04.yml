@@ -32,8 +32,20 @@ on:
         type: choice
         options: [apply, plan]
         default: apply
-      reset:
-        description: "clear my space first (only if you deployed lab 4 before 9 Dec)"
+      # reset:
+      #   description: "clear my space first (only if you deployed lab 4 before 9 Dec)"
+      #   type: boolean
+      #   default: false
+      destroy:
+        description: "Tear the stack down at the end of the run"
+        type: boolean
+        default: false
+      drift:
+        description: "Stop one web copy behind Terraform's back, then let plan notice it"
+        type: boolean
+        default: false
+      state_keys:
+        description: "Pull my state and print only its key names"
         type: boolean
         default: false
 
@@ -61,8 +73,8 @@ jobs:
       # token does not belong in a file: `with:` values are not masked and are
       # readable from the run's parameters. It is minted inside the job that
       # uses it, from GitHub, with this audience —
-      state_audience: catshop-tfstate
-      tf_http_username: oidc
+      # state_audience: catshop-tfstate
+      # tf_http_username: oidc
       #
       # `catshop-tfstate`, and not `catshop-vps`. The same GitHub mints both;
       # the `aud` claim is the only thing that tells them apart, and it is the
@@ -72,7 +84,9 @@ jobs:
       # Empty on a push or a pull request, where `auto` is right. Set only when
       # you start the run yourself and want to say which.
       mode: ${{ inputs.mode || 'auto' }}
-      reset: ${{ inputs.reset || false }}
+      destroy: ${{ inputs.destroy == true }}
+      drift_check: ${{ inputs.drift == true }}
+      # reset: ${{ inputs.reset || false }}
 
   config:
     name: "section · config"
@@ -84,3 +98,28 @@ jobs:
         with:
           section: config
           path: lab-04
+
+  state-keys:
+    name: "bonus -> state is a secret"
+    if: ${{ inputs.state_keys == true }}
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: lab-04/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: mint the state token
+        run: |
+          tok=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=catshop-tfstate" | jq -r .value)
+          echo "::add-mask::$tok"
+          echo "TF_HTTP_USERNAME=oidc" >> "$GITHUB_ENV"
+          echo "TF_HTTP_PASSWORD=$tok" >> "$GITHUB_ENV"
+      - run: terraform init -no-color
+      - name: key names only, never values
+        run: |
+          terraform state pull > state.json
+          jq -r '.resources[] | "\(.type).\(.name)"' state.json
+          jq '[.resources[].instances[].attributes | keys] | flatten | unique' state.json
+          rm state.json
